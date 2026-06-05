@@ -28,7 +28,7 @@ const uint8_t BACKLIGHT_LEVEL_ON = 255;
 const uint8_t BACKLIGHT_LEVEL_OFF = 0;
 
 // LD2410B-P presence OUT pin (HIGH = presence)
-const int PRESENCE_PIN = 4;
+const int PRESENCE_PIN = 10;
 
 // Main loop cadence
 const uint16_t LVGL_HANDLER_INTERVAL_MS = 5;
