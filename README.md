@@ -4,14 +4,14 @@ The device fetches pull-up stats and workout routines from HTTP APIs, then displ
 Display/backlight activity is driven by a presence sensor, touch events, and active workouts.
 ## Project layout
 - `exercise-touchscreen.ino`
-  - Arduino sketch marker; real implementation is in `.cpp/.h` files.
-- `main.cpp`
+  - Arduino sketch marker; real implementation is under `src/`.
+- `src/app/main.cpp`
   - Application orchestrator:
     - initializes display/touch/LVGL, power, presence
     - initializes UI and callback wiring
     - connects Wi-Fi and fetches initial dashboard/workout API data
     - runs loop for touch/presence activity, active-workout wake behavior, inactivity sleep, and periodic API refreshes
-- `ui.cpp` / `ui.h`
+- `src/ui/ui.cpp` / `src/ui/ui.h`
   - UI orchestration, screen navigation, gesture handling, public dashboard setters, and workout list updates.
   - Three LVGL screens:
     - Dashboard (metrics + heatmap)
@@ -19,46 +19,46 @@ Display/backlight activity is driven by a presence sensor, touch events, and act
     - Workout execution (intro countdown, timed steps, rep steps, completion state)
   - Offline state is shown as a modal overlay instead of replacing the current screen.
   - Refresh button event callback registration.
-- `dashboard_screen.cpp` / `dashboard_screen.h`
+- `src/ui/screens/dashboard/dashboard_screen.cpp` / `src/ui/screens/dashboard/dashboard_screen.h`
   - Dashboard screen construction and metric/heatmap setters.
-- `workout_selection_screen.cpp` / `workout_selection_screen.h`
+- `src/ui/screens/workout_selection/workout_selection_screen.cpp` / `src/ui/screens/workout_selection/workout_selection_screen.h`
   - Workout card grid, empty state, and selection callback wiring.
-- `workout_screen.cpp` / `workout_screen.h`
+- `src/ui/screens/workout/workout_screen.cpp` / `src/ui/screens/workout/workout_screen.h`
   - Step-based workout execution screen with intro countdown, timed exercise/rest steps, manual rep-step completion, and finished state.
-- `workout_cache.cpp` / `workout_cache.h`
+- `src/data/workout_cache.cpp` / `src/data/workout_cache.h`
   - In-memory workout cache and refresh throttling around the workouts API.
-- `offline_modal.cpp` / `offline_modal.h`
+- `src/ui/overlays/offline_modal.cpp` / `src/ui/overlays/offline_modal.h`
   - Offline overlay modal with refresh action.
-- `ui_style.cpp` / `ui_style.h`
+- `src/ui/shared/ui_style.cpp` / `src/ui/shared/ui_style.h`
   - Shared UI fonts, spacing constants, tap/gesture helpers, and heatmap color/opacity helpers.
-- `wifi_api.cpp` / `wifi_api.h`
+- `src/data/wifi_api.cpp` / `src/data/wifi_api.h`
   - Wi-Fi connection helper.
   - HTTP GET helpers for dashboard and workouts endpoints.
   - JSON payload parsing into `PullupDashboardData` and `WorkoutCache`.
-- `models.h`
+- `src/models/models.h`
   - Data model:
     - `DayEntry` (`count`, `heatLevel`)
     - `PullupDashboardData` (`yearTotal`, `dailyGoal`, `days[30]`, `valid`)
     - `WorkoutRoutine`, `WorkoutStep`, `WorkoutStepKind`, and `WorkoutCache`
-- `presence.cpp` / `presence.h`
+- `src/hardware/presence.cpp` / `src/hardware/presence.h`
   - Presence sensor GPIO setup and debounce logic.
   - Returns debounced HIGH/LOW presence state.
-- `power.cpp` / `power.h`
+- `src/hardware/power.cpp` / `src/hardware/power.h`
   - Backlight power control.
   - LEDC PWM setup with ESP32 Arduino version compatibility.
   - Digital GPIO fallback if PWM attach fails.
   - Caches backlight state to avoid redundant writes.
-- `display_power_controller.cpp` / `display_power_controller.h`
+- `src/hardware/display_power_controller.cpp` / `src/hardware/display_power_controller.h`
   - Tracks last display activity and sleep state.
   - Turns the backlight on for activity and off after the configured inactivity timeout.
-- `lvgl_v8_port.cpp` / `lvgl_v8_port.h`
+- `src/platform/lvgl_v8_port.cpp` / `src/platform/lvgl_v8_port.h`
   - LVGL + panel/touch integration layer.
   - Initializes LVGL display/input drivers and tick timer.
   - Creates dedicated LVGL task.
   - Reports first touch press activity through `lvgl_port_set_touch_activity_callback()`.
   - Exposes LVGL recursive mutex lock/unlock API for thread-safe UI updates.
   - Uses direct-mode tearing avoidance by default with board frame buffers.
-- `config.h`
+- `src/config/config.h`
   - Runtime constants:
     - Wi-Fi credentials mapping from `secrets.h`
     - dashboard/workouts API URLs, refresh intervals, and HTTP timeout
@@ -109,7 +109,7 @@ Display/backlight activity is driven by a presence sensor, touch events, and act
 - If data has already loaded, a later API failure keeps the current screen visible under the offline modal; the next healthy refresh hides the modal.
 - If no dashboard data has loaded yet, the first successful fetch loads the dashboard screen.
 ## Concurrency and rendering model
-- LVGL runs in its own task from `lvgl_v8_port.cpp`.
+- LVGL runs in its own task from `src/platform/lvgl_v8_port.cpp`.
 - Any UI mutation from app code is wrapped by:
   - `lvgl_port_lock(-1)`
   - `lvgl_port_unlock()`

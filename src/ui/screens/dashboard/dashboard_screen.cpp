@@ -1,6 +1,6 @@
 #include "dashboard_screen.h"
 
-#include "ui_style.h"
+#include "../../shared/ui_style.h"
 
 #include <Arduino.h>
 

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
-#include "secrets.h"
+#include "../../secrets.h"
 
 // Network/API constants
 constexpr char WIFI_SSID[] = SECRET_WIFI_SSID;
@@ -17,7 +17,7 @@ const uint32_t WIFI_CONNECT_TIMEOUT_MS = 15000;
 const uint16_t WIFI_RETRY_DELAY_MS = 250;
 
 // Inactivity/backlight behavior
-const uint32_t BACKLIGHT_OFF_TIMEOUT_MS = 45000;
+const uint32_t BACKLIGHT_OFF_TIMEOUT_MS = 1000;
 
 // Backlight pin + PWM (ESP32-S3)
 const int BACKLIGHT_PIN = 2;

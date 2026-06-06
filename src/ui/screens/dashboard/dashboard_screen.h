@@ -1,7 +1,7 @@
 #pragma once
 
-#include "models.h"
-#include "ui.h"
+#include "../../../models/models.h"
+#include "../../ui.h"
 
 #ifndef LV_CONF_INCLUDE_SIMPLE
 #define LV_CONF_INCLUDE_SIMPLE

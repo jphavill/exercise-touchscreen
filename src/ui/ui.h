@@ -1,6 +1,6 @@
 #pragma once
 
-#include "models.h"
+#include "../models/models.h"
 
 typedef void (*ui_action_callback_t)();
 

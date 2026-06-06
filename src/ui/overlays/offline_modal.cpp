@@ -1,6 +1,6 @@
 #include "offline_modal.h"
 
-#include "ui_style.h"
+#include "../shared/ui_style.h"
 
 static lv_obj_t* s_offlineModal = nullptr;
 static ui_action_callback_t s_refreshCallback = nullptr;

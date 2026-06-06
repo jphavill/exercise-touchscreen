@@ -5,19 +5,19 @@ ESP32-S3 Arduino project for an 800x480 LVGL touchscreen. It fetches pull-up das
 ## Key Files
 
 - `exercise-touchscreen.ino`: sketch marker; implementation lives in `.cpp`/`.h` files.
-- `main.cpp`: app orchestration, display/LVGL init, Wi-Fi/API fetches, dashboard/workout refresh loops, presence/touch activity, active-workout wake behavior, sleep handling.
-- `ui.cpp` / `ui.h`: UI orchestration, LVGL screen navigation, dashboard/workout gesture routing, public metric setters, workout list updates, refresh callback wiring.
-- `dashboard_screen.cpp` / `dashboard_screen.h`: dashboard screen object tree, metric labels, 30-day heatmap, dashboard refresh button.
-- `workout_selection_screen.cpp` / `workout_selection_screen.h`: workout card grid, empty state, selected-routine callback.
-- `workout_screen.cpp` / `workout_screen.h`: step-based workout execution screen with intro countdown, timed steps, rep-step Done button, completion state.
-- `workout_cache.cpp` / `workout_cache.h`: in-memory workout cache and refresh throttling around the workouts API.
-- `offline_modal.cpp` / `offline_modal.h`: top-layer offline modal with refresh action; does not replace the active screen.
-- `ui_style.cpp` / `ui_style.h`: shared fonts, spacing constants, tap/gesture helpers, heatmap color/opacity helpers.
-- `wifi_api.cpp` / `wifi_api.h`: Wi-Fi connect and dashboard/workouts HTTP API fetch/parsing into `PullupDashboardData` and `WorkoutCache`.
-- `models.h`: `DayEntry`, `PullupDashboardData`, `WorkoutRoutine`, `WorkoutStep`, `WorkoutStepKind`, and `WorkoutCache` data contracts.
-- `lvgl_v8_port.cpp` / `lvgl_v8_port.h`: LVGL display/input integration and recursive mutex helpers.
-- `display_power_controller.cpp`, `power.cpp`, `presence.cpp`: display sleep/backlight/presence support.
-- `config.h`: runtime constants, dashboard/workouts API URLs, Wi-Fi secret mapping, GPIOs, refresh and timeout values.
+- `src/app/main.cpp`: app orchestration, display/LVGL init, Wi-Fi/API fetches, dashboard/workout refresh loops, presence/touch activity, active-workout wake behavior, sleep handling.
+- `src/ui/ui.cpp` / `src/ui/ui.h`: UI orchestration, LVGL screen navigation, dashboard/workout gesture routing, public metric setters, workout list updates, refresh callback wiring.
+- `src/ui/screens/dashboard/dashboard_screen.cpp` / `.h`: dashboard screen object tree, metric labels, 30-day heatmap, dashboard refresh button.
+- `src/ui/screens/workout_selection/workout_selection_screen.cpp` / `.h`: workout card grid, empty state, selected-routine callback.
+- `src/ui/screens/workout/workout_screen.cpp` / `.h`: step-based workout execution screen with intro countdown, timed steps, rep-step Done button, completion state.
+- `src/ui/overlays/offline_modal.cpp` / `.h`: top-layer offline modal with refresh action; does not replace the active screen.
+- `src/ui/shared/ui_style.cpp` / `.h`: shared fonts, spacing constants, tap/gesture helpers, heatmap color/opacity helpers.
+- `src/data/wifi_api.cpp` / `.h`: Wi-Fi connect and dashboard/workouts HTTP API fetch/parsing into `PullupDashboardData` and `WorkoutCache`.
+- `src/data/workout_cache.cpp` / `.h`: in-memory workout cache and refresh throttling around the workouts API.
+- `src/models/models.h`: `DayEntry`, `PullupDashboardData`, `WorkoutRoutine`, `WorkoutStep`, `WorkoutStepKind`, and `WorkoutCache` data contracts.
+- `src/platform/lvgl_v8_port.cpp` / `.h`: LVGL display/input integration and recursive mutex helpers.
+- `src/hardware/display_power_controller.cpp`, `src/hardware/power.cpp`, `src/hardware/presence.cpp`: display sleep/backlight/presence support.
+- `src/config/config.h`: runtime constants, dashboard/workouts API URLs, Wi-Fi secret mapping, GPIOs, refresh and timeout values.
 - `lv_conf.h`, `esp_panel_*_conf.h`, `esp_utils_conf.h`: LVGL and Espressif panel compile-time configuration.
 - `secrets.h.example`: local Wi-Fi credential template; `secrets.h` is not committed.
 

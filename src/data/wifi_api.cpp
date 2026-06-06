@@ -6,7 +6,7 @@
 #include <WiFi.h>
 #include <string.h>
 
-#include "config.h"
+#include "../config/config.h"
 
 static constexpr size_t kDashboardJsonDocCapacity = 16384;
 static constexpr size_t kWorkoutsJsonDocCapacity = 49152;

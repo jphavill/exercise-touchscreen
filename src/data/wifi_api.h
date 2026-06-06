@@ -1,6 +1,6 @@
 #pragma once
 
-#include "models.h"
+#include "../models/models.h"
 
 bool wifi_connect();
 bool fetch_dashboard_data(PullupDashboardData& outData);

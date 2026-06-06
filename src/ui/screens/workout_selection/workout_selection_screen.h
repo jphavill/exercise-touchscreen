@@ -1,6 +1,6 @@
 #pragma once
 
-#include "models.h"
+#include "../../../models/models.h"
 
 #ifndef LV_CONF_INCLUDE_SIMPLE
 #define LV_CONF_INCLUDE_SIMPLE

@@ -5,7 +5,7 @@
 #include <esp_arduino_version.h>
 #endif
 
-#include "config.h"
+#include "../config/config.h"
 
 enum class BacklightState : uint8_t {
   Unknown,

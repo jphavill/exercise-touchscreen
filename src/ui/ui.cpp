@@ -1,9 +1,9 @@
 #include "ui.h"
 
-#include "dashboard_screen.h"
-#include "offline_modal.h"
-#include "workout_screen.h"
-#include "workout_selection_screen.h"
+#include "overlays/offline_modal.h"
+#include "screens/dashboard/dashboard_screen.h"
+#include "screens/workout/workout_screen.h"
+#include "screens/workout_selection/workout_selection_screen.h"
 
 #ifndef LV_CONF_INCLUDE_SIMPLE
 #define LV_CONF_INCLUDE_SIMPLE

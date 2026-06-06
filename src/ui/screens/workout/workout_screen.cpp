@@ -2,7 +2,7 @@
 
 #include <stdio.h>
 
-#include "ui_style.h"
+#include "../../shared/ui_style.h"
 
 static lv_coord_t kWorkoutScreenCols[] = {LV_GRID_FR(1), LV_GRID_FR(2), LV_GRID_FR(1),
                                           LV_GRID_TEMPLATE_LAST};

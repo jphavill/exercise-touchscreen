@@ -7,16 +7,16 @@
 #include <lvgl.h>
 
 #include <ESP_Panel_Library.h>
-#include "lvgl_v8_port.h"
+#include "../platform/lvgl_v8_port.h"
 
-#include "config.h"
-#include "display_power_controller.h"
-#include "models.h"
-#include "power.h"
-#include "presence.h"
-#include "ui.h"
-#include "wifi_api.h"
-#include "workout_cache.h"
+#include "../config/config.h"
+#include "../hardware/display_power_controller.h"
+#include "../models/models.h"
+#include "../hardware/power.h"
+#include "../hardware/presence.h"
+#include "../ui/ui.h"
+#include "../data/wifi_api.h"
+#include "../data/workout_cache.h"
 
 using namespace esp_panel::board;
 
@@ -32,6 +32,9 @@ static RuntimeState g_runtime = {};
 static Board* g_board = nullptr;
 static bool g_displayReady = false;
 static volatile bool g_displayActivityPending = false;
+static uint32_t g_lastPresenceStatusLogMs = 0;
+
+static constexpr uint32_t kPresenceStatusLogMs = 1000;
 
 static void refresh_from_api();
 static void refresh_workouts_once();
@@ -77,8 +80,30 @@ static bool init_display_and_touch() {
   return true;
 }
 
-static void mark_activity_and_wake() {
+static void mark_activity_and_wake(const char* source) {
+  const bool wasSleeping = g_runtime.displayPower.displaySleeping;
   display_power_mark_activity(g_runtime.displayPower);
+
+  if (wasSleeping) {
+    Serial.printf("[POWER] wake source=%s at=%lu ms\n", source, static_cast<unsigned long>(millis()));
+  }
+}
+
+static void log_presence_status(bool detected) {
+  const uint32_t now = millis();
+  if ((now - g_lastPresenceStatusLogMs) < kPresenceStatusLogMs) {
+    return;
+  }
+
+  g_lastPresenceStatusLogMs = now;
+
+  Serial.printf("[PRESENCE] status raw=%s debounced_line=%s detected=%s sleeping=%d inactive_ms=%lu timeout_ms=%lu\n",
+                presence_raw_high() ? "HIGH" : "LOW",
+                presence_debounced_high() ? "HIGH" : "LOW",
+                detected ? "PRESENT" : "CLEAR",
+                g_runtime.displayPower.displaySleeping ? 1 : 0,
+                static_cast<unsigned long>(now - g_runtime.displayPower.lastInteractionMs),
+                static_cast<unsigned long>(BACKLIGHT_OFF_TIMEOUT_MS));
 }
 
 static void on_refresh_button() {
@@ -178,7 +203,7 @@ void setup() {
   ui_set_refresh_callback(on_refresh_button);
   lvgl_port_set_touch_activity_callback(on_tap_wake);
 
-  mark_activity_and_wake();
+  mark_activity_and_wake("boot");
 
   if (!wifi_connect()) {
     Serial.println("[BOOT] wifi connect failed");
@@ -207,20 +232,30 @@ void loop() {
 
   if (g_displayActivityPending) {
     g_displayActivityPending = false;
-    mark_activity_and_wake();
+    mark_activity_and_wake("touch/ui");
   }
 
-  if (presence_detected()) {
-    mark_activity_and_wake();
+  const bool presenceDetected = presence_detected();
+  if (presenceDetected) {
+    mark_activity_and_wake("presence");
   }
 
   const uint32_t now = millis();
 
   if (ui_should_keep_display_awake()) {
-    mark_activity_and_wake();
+    mark_activity_and_wake("workout");
   } else {
+    const bool wasSleeping = g_runtime.displayPower.displaySleeping;
     display_power_handle_inactivity(g_runtime.displayPower, now, BACKLIGHT_OFF_TIMEOUT_MS);
+    if (!wasSleeping && g_runtime.displayPower.displaySleeping) {
+      Serial.printf("[POWER] sleep inactive_ms=%lu timeout_ms=%lu presence=%s\n",
+                    static_cast<unsigned long>(now - g_runtime.displayPower.lastInteractionMs),
+                    static_cast<unsigned long>(BACKLIGHT_OFF_TIMEOUT_MS),
+                    presenceDetected ? "PRESENT" : "CLEAR");
+    }
   }
+
+  log_presence_status(presenceDetected);
 
   if ((now - g_runtime.lastDashboardFetchMs) >= DASHBOARD_API_REFRESH_MS) {
     g_runtime.lastDashboardFetchMs = now;
