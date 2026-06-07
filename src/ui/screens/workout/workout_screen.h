@@ -16,6 +16,7 @@ struct WorkoutScreen {
   lv_obj_t* timerLabel = nullptr;
   lv_obj_t* doneButton = nullptr;
   lv_obj_t* doneButtonLabel = nullptr;
+  lv_obj_t* stepProgressLabel = nullptr;
   lv_obj_t* currentTitleLabel = nullptr;
   lv_obj_t* currentMetaLabel = nullptr;
   lv_obj_t* nextTitleLabel = nullptr;

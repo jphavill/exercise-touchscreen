@@ -66,6 +66,30 @@ static void workout_screen_update_timer_label(WorkoutScreen& screen) {
   lv_label_set_text(screen.timerLabel, buf);
 }
 
+static void workout_screen_update_step_progress(WorkoutScreen& screen) {
+  if (screen.stepProgressLabel == nullptr) {
+    return;
+  }
+
+  if (screen.routine == nullptr || screen.routine->stepCount <= 0) {
+    lv_label_set_text(screen.stepProgressLabel, "");
+    return;
+  }
+
+  int16_t currentStepNumber = screen.currentStepIndex + 1;
+  if (currentStepNumber < 0) {
+    currentStepNumber = 0;
+  }
+  if (currentStepNumber > screen.routine->stepCount) {
+    currentStepNumber = screen.routine->stepCount;
+  }
+
+  char buf[12];
+  snprintf(buf, sizeof(buf), "%d/%d", static_cast<int>(currentStepNumber),
+           static_cast<int>(screen.routine->stepCount));
+  lv_label_set_text(screen.stepProgressLabel, buf);
+}
+
 static void workout_screen_delete_timer(WorkoutScreen& screen) {
   if (screen.tickTimer != nullptr) {
     lv_timer_del(screen.tickTimer);
@@ -210,11 +234,6 @@ WorkoutScreen workout_screen_create(lv_event_cb_t backCallback) {
                         LV_FLEX_ALIGN_CENTER);
   ui_register_tap_target(leftPanel);
 
-  screen.timerLabel = lv_label_create(leftPanel);
-  lv_label_set_text(screen.timerLabel, "3");
-  lv_obj_set_style_text_color(screen.timerLabel, lv_color_hex(0x78C7FF), 0);
-  lv_obj_set_style_text_font(screen.timerLabel, UI_FONT_TODAY, 0);
-
   screen.doneButton = lv_btn_create(leftPanel);
   lv_obj_set_size(screen.doneButton, 150, 86);
   lv_obj_set_style_bg_color(screen.doneButton, lv_color_hex(0x78C7FF), 0);
@@ -230,6 +249,13 @@ WorkoutScreen workout_screen_create(lv_event_cb_t backCallback) {
   lv_obj_set_style_text_font(screen.doneButtonLabel, UI_FONT_META, 0);
   lv_obj_center(screen.doneButtonLabel);
 
+  screen.stepProgressLabel = lv_label_create(leftPanel);
+  lv_label_set_text(screen.stepProgressLabel, "");
+  lv_obj_set_width(screen.stepProgressLabel, LV_PCT(100));
+  lv_obj_set_style_text_align(screen.stepProgressLabel, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_set_style_text_color(screen.stepProgressLabel, lv_color_hex(0xB9C8D8), 0);
+  lv_obj_set_style_text_font(screen.stepProgressLabel, UI_FONT_META, 0);
+
   lv_obj_t* middlePanel = lv_obj_create(screen.mainGrid);
   lv_obj_remove_style_all(middlePanel);
   lv_obj_set_grid_cell(middlePanel, LV_GRID_ALIGN_STRETCH, 1, 1, LV_GRID_ALIGN_STRETCH, 0, 1);
@@ -239,6 +265,11 @@ WorkoutScreen workout_screen_create(lv_event_cb_t backCallback) {
                         LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_row(middlePanel, 14, 0);
   ui_register_tap_target(middlePanel);
+
+  screen.timerLabel = lv_label_create(middlePanel);
+  lv_label_set_text(screen.timerLabel, "3");
+  lv_obj_set_style_text_color(screen.timerLabel, lv_color_hex(0x78C7FF), 0);
+  lv_obj_set_style_text_font(screen.timerLabel, UI_FONT_TODAY, 0);
 
   screen.currentTitleLabel = lv_label_create(middlePanel);
   lv_label_set_text(screen.currentTitleLabel, "Ready");
@@ -253,6 +284,7 @@ WorkoutScreen workout_screen_create(lv_event_cb_t backCallback) {
   lv_obj_set_style_text_align(screen.currentMetaLabel, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_set_style_text_color(screen.currentMetaLabel, lv_color_hex(0xB9C8D8), 0);
   lv_obj_set_style_text_font(screen.currentMetaLabel, UI_FONT_META, 0);
+
 
   screen.finishedLabel = lv_label_create(middlePanel);
   lv_label_set_text(screen.finishedLabel, "Finished");
@@ -321,6 +353,7 @@ void workout_screen_set_routine(WorkoutScreen& screen, const WorkoutRoutine& rou
   if (screen.nextMetaLabel != nullptr) {
     lv_label_set_text(screen.nextMetaLabel, "");
   }
+  workout_screen_update_step_progress(screen);
   workout_screen_show_timer_mode(screen);
   workout_screen_update_timer_label(screen);
 }
@@ -337,6 +370,7 @@ void workout_screen_start(WorkoutScreen& screen) {
   screen.isRunningTimedStep = false;
   screen.isFinished = false;
   s_activeDoneScreen = &screen;
+  workout_screen_update_step_progress(screen);
   workout_screen_render_intro_countdown(screen);
   workout_screen_ensure_timer(screen);
 }
@@ -356,6 +390,7 @@ void workout_screen_advance(WorkoutScreen& screen) {
   }
 
   screen.currentStepIndex++;
+  workout_screen_update_step_progress(screen);
   if (screen.currentStepIndex >= screen.routine->stepCount) {
     workout_screen_render_finished(screen);
     return;
@@ -370,6 +405,7 @@ bool workout_screen_is_running(const WorkoutScreen& screen) {
 
 void workout_screen_render_intro_countdown(WorkoutScreen& screen) {
   workout_screen_show_timer_mode(screen);
+  workout_screen_update_step_progress(screen);
   workout_screen_render_step_text(screen);
   workout_screen_update_timer_label(screen);
 }
@@ -382,6 +418,7 @@ void workout_screen_render_current_step(WorkoutScreen& screen) {
   }
 
   workout_screen_render_step_text(screen);
+  workout_screen_update_step_progress(screen);
   if (step->kind == WorkoutStepKind::RepExercise) {
     workout_screen_show_done_mode(screen);
   } else {
@@ -405,6 +442,8 @@ void workout_screen_render_finished(WorkoutScreen& screen) {
   workout_screen_set_hidden(screen.currentMetaLabel, true);
   workout_screen_set_hidden(screen.nextTitleLabel, true);
   workout_screen_set_hidden(screen.nextMetaLabel, true);
+  workout_screen_set_hidden(screen.stepProgressLabel, false);
+  workout_screen_update_step_progress(screen);
   workout_screen_set_hidden(screen.finishedLabel, false);
   workout_screen_set_hidden(screen.finishedMetaLabel, false);
 }
