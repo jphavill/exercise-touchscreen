@@ -8,6 +8,8 @@
 
 #include <lvgl.h>
 
+using workout_finished_callback_t = void (*)();
+
 struct WorkoutScreen {
   lv_obj_t* root = nullptr;
   lv_obj_t* backButton = nullptr;
@@ -30,9 +32,11 @@ struct WorkoutScreen {
   bool isRunningTimedStep = false;
   bool isFinished = false;
   lv_timer_t* tickTimer = nullptr;
+  workout_finished_callback_t finishedCallback = nullptr;
 };
 
-WorkoutScreen workout_screen_create(lv_event_cb_t backCallback);
+WorkoutScreen workout_screen_create(lv_event_cb_t backCallback,
+                                    workout_finished_callback_t finishedCallback);
 void workout_screen_set_routine(WorkoutScreen& screen, const WorkoutRoutine& routine);
 void workout_screen_start(WorkoutScreen& screen);
 void workout_screen_stop(WorkoutScreen& screen);

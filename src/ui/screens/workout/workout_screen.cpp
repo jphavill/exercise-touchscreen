@@ -183,8 +183,10 @@ static void on_done_clicked(lv_event_t* e) {
   workout_screen_advance(*s_activeDoneScreen);
 }
 
-WorkoutScreen workout_screen_create(lv_event_cb_t backCallback) {
+WorkoutScreen workout_screen_create(lv_event_cb_t backCallback,
+                                    workout_finished_callback_t finishedCallback) {
   WorkoutScreen screen;
+  screen.finishedCallback = finishedCallback;
 
   screen.root = lv_obj_create(nullptr);
   ui_apply_base_screen_style(screen.root);
@@ -393,6 +395,9 @@ void workout_screen_advance(WorkoutScreen& screen) {
   workout_screen_update_step_progress(screen);
   if (screen.currentStepIndex >= screen.routine->stepCount) {
     workout_screen_render_finished(screen);
+    if (screen.finishedCallback != nullptr) {
+      screen.finishedCallback();
+    }
     return;
   }
 

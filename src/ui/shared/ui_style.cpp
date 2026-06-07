@@ -1,40 +1,16 @@
 #include "ui_style.h"
 
-#if LV_FONT_MONTSERRAT_48
 const lv_font_t* UI_FONT_TODAY = &lv_font_montserrat_48;
-#else
-const lv_font_t* UI_FONT_TODAY = LV_FONT_DEFAULT;
-#endif
 
-#if LV_FONT_MONTSERRAT_26
 const lv_font_t* UI_FONT_TITLE = &lv_font_montserrat_26;
-#else
-const lv_font_t* UI_FONT_TITLE = LV_FONT_DEFAULT;
-#endif
 
-#if LV_FONT_MONTSERRAT_24
 const lv_font_t* UI_FONT_OFFLINE_SUB = &lv_font_montserrat_24;
-#else
-const lv_font_t* UI_FONT_OFFLINE_SUB = LV_FONT_DEFAULT;
-#endif
 
-#if LV_FONT_MONTSERRAT_42
 const lv_font_t* UI_FONT_OFFLINE_TITLE = &lv_font_montserrat_42;
-#else
-const lv_font_t* UI_FONT_OFFLINE_TITLE = LV_FONT_DEFAULT;
-#endif
 
-#if LV_FONT_MONTSERRAT_22
 const lv_font_t* UI_FONT_META = &lv_font_montserrat_22;
-#else
-const lv_font_t* UI_FONT_META = LV_FONT_DEFAULT;
-#endif
 
-#if LV_FONT_MONTSERRAT_20
 const lv_font_t* UI_FONT_BUTTON = &lv_font_montserrat_20;
-#else
-const lv_font_t* UI_FONT_BUTTON = LV_FONT_DEFAULT;
-#endif
 
 void ui_apply_base_screen_style(lv_obj_t* obj) {
   lv_obj_set_style_bg_color(obj, lv_color_hex(0x000000), 0);

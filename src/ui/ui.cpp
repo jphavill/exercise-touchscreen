@@ -104,6 +104,11 @@ static void on_workout_back(lv_event_t* e) {
   }
 }
 
+static void on_workout_finished() {
+  workout_screen_stop(s_workout);
+  show_page(UiPage::Dashboard, false);
+}
+
 void ui_init() {
   s_dashboard = dashboard_screen_create(on_dashboard_gesture, on_refresh_action);
 
@@ -111,7 +116,7 @@ void ui_init() {
                                                        on_workout_selection_gesture,
                                                        on_workout_selected);
 
-  s_workout = workout_screen_create(on_workout_back);
+  s_workout = workout_screen_create(on_workout_back, on_workout_finished);
 
   lv_scr_load(s_dashboard.root);
   s_currentPage = UiPage::Dashboard;
