@@ -2,6 +2,15 @@
 ESP32-S3 Arduino project for an 800x480 touchscreen dashboard using LVGL.
 The device fetches pull-up stats and workout routines from HTTP APIs, then displays dashboard, workout selection, workout execution, and offline UI states.
 Display/backlight activity is driven by a presence sensor, touch events, and active workouts.
+## Compile and upload over USB
+
+1. Open `exercise-touchscreen.ino` in Arduino IDE. In Boards Manager, install **esp32 by Espressif Systems**. In Library Manager, install LVGL **8.x**, ArduinoJson, and ESP32_Display_Panel with its dependencies.
+2. Copy `secrets.h.example` to `secrets.h` in the sketch folder and set your Wi-Fi credentials. Set `DASHBOARD_API_URL` and `WORKOUTS_API_URL` in `src/config/config.h` to addresses the ESP32 can reach over Wi-Fi.
+3. Connect the touchscreen board with a USB data cable. Select your ESP32-S3 board profile under **Tools → Board** and its COM port under **Tools → Port**.
+4. Under **Tools → Partition Scheme**, select a layout with roughly **2 MB per app slot**. The reported setting was **OTA 2MB**. The Waveshare profile lists a two-slot layout as **No FS 4MB (2MB APP x2)**. The cached build on this PC lists **No OTA (2MB APP/2MB SPIFFS)**, so check the exact menu label before repeating the build. The **ESP SR 16M** scheme expects a speech model file named `srmodels.bin` and causes the USB upload to fail for this sketch.
+5. Click **Verify** to compile, then **Upload** to flash over USB. Wait for `Hash of data verified` and the board reset.
+6. Open **Serial Monitor** at **115200 baud**. Reset the board or tap **Refresh** on the touchscreen to check the `[API] GET` URLs and the response logs.
+
 ## Project layout
 - `exercise-touchscreen.ino`
   - Arduino sketch marker; real implementation is under `src/`.
