@@ -17,5 +17,6 @@ void ui_set_workouts(const WorkoutRoutine* routines, uint8_t routineCount);
 bool ui_is_workout_running();
 bool ui_is_workout_page_active();
 bool ui_should_keep_display_awake();
+bool ui_can_sync_workout_list();
 
 void ui_set_refresh_callback(ui_action_callback_t callback);

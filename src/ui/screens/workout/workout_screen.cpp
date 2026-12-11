@@ -236,21 +236,6 @@ WorkoutScreen workout_screen_create(lv_event_cb_t backCallback,
                         LV_FLEX_ALIGN_CENTER);
   ui_register_tap_target(leftPanel);
 
-  screen.doneButton = lv_btn_create(leftPanel);
-  lv_obj_set_size(screen.doneButton, 150, 86);
-  lv_obj_set_style_bg_color(screen.doneButton, lv_color_hex(0x78C7FF), 0);
-  lv_obj_set_style_bg_opa(screen.doneButton, LV_OPA_80, 0);
-  lv_obj_set_style_radius(screen.doneButton, 18, 0);
-  lv_obj_set_style_border_width(screen.doneButton, 0, 0);
-  lv_obj_add_event_cb(screen.doneButton, on_done_clicked, LV_EVENT_CLICKED, nullptr);
-  ui_register_tap_target(screen.doneButton);
-
-  screen.doneButtonLabel = lv_label_create(screen.doneButton);
-  lv_label_set_text(screen.doneButtonLabel, "Done");
-  lv_obj_set_style_text_color(screen.doneButtonLabel, lv_color_hex(0x06101C), 0);
-  lv_obj_set_style_text_font(screen.doneButtonLabel, UI_FONT_META, 0);
-  lv_obj_center(screen.doneButtonLabel);
-
   screen.stepProgressLabel = lv_label_create(leftPanel);
   lv_label_set_text(screen.stepProgressLabel, "");
   lv_obj_set_width(screen.stepProgressLabel, LV_PCT(100));
@@ -301,6 +286,21 @@ WorkoutScreen workout_screen_create(lv_event_cb_t backCallback,
   lv_obj_set_style_text_align(screen.finishedMetaLabel, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_set_style_text_color(screen.finishedMetaLabel, lv_color_hex(0xB9C8D8), 0);
   lv_obj_set_style_text_font(screen.finishedMetaLabel, UI_FONT_META, 0);
+
+  screen.doneButton = lv_btn_create(middlePanel);
+  lv_obj_set_size(screen.doneButton, 150, 86);
+  lv_obj_set_style_bg_color(screen.doneButton, lv_color_hex(0x78C7FF), 0);
+  lv_obj_set_style_bg_opa(screen.doneButton, LV_OPA_80, 0);
+  lv_obj_set_style_radius(screen.doneButton, 18, 0);
+  lv_obj_set_style_border_width(screen.doneButton, 0, 0);
+  lv_obj_add_event_cb(screen.doneButton, on_done_clicked, LV_EVENT_CLICKED, nullptr);
+  ui_register_tap_target(screen.doneButton);
+
+  screen.doneButtonLabel = lv_label_create(screen.doneButton);
+  lv_label_set_text(screen.doneButtonLabel, "Done");
+  lv_obj_set_style_text_color(screen.doneButtonLabel, lv_color_hex(0x06101C), 0);
+  lv_obj_set_style_text_font(screen.doneButtonLabel, UI_FONT_META, 0);
+  lv_obj_center(screen.doneButtonLabel);
 
   lv_obj_t* rightPanel = lv_obj_create(screen.mainGrid);
   lv_obj_remove_style_all(rightPanel);

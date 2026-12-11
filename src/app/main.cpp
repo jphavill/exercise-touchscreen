@@ -32,6 +32,7 @@ static RuntimeState g_runtime = {};
 static Board* g_board = nullptr;
 static bool g_displayReady = false;
 static volatile bool g_displayActivityPending = false;
+static bool g_workoutUiSyncPending = false;
 static uint32_t g_lastPresenceStatusLogMs = 0;
 
 static constexpr uint32_t kPresenceStatusLogMs = 1000;
@@ -39,6 +40,7 @@ static constexpr uint32_t kPresenceStatusLogMs = 1000;
 static void refresh_from_api();
 static void refresh_workouts_once();
 static void refresh_workouts_if_idle(uint32_t now);
+static void sync_pending_workouts_to_ui_if_safe();
 
 static void sync_offline_modal_locked() {
   if (g_runtime.dashboardHealthy && g_runtime.workoutsHealthy) {
@@ -146,9 +148,17 @@ static void push_cached_workouts_to_ui_locked() {
 
 static void handle_workout_refresh_result_locked(bool apiOk) {
   const bool hasCachedWorkouts = workout_cache_has_workouts();
+  const bool hasWorkoutDataForUi = apiOk || hasCachedWorkouts;
   g_runtime.workoutsHealthy = apiOk || hasCachedWorkouts;
-  if (hasCachedWorkouts) {
-    push_cached_workouts_to_ui_locked();
+  if (hasWorkoutDataForUi) {
+    if (ui_can_sync_workout_list()) {
+      push_cached_workouts_to_ui_locked();
+      g_workoutUiSyncPending = false;
+    } else {
+      g_workoutUiSyncPending = true;
+    }
+  } else {
+    g_workoutUiSyncPending = false;
   }
   sync_offline_modal_locked();
 }
@@ -163,7 +173,14 @@ static void refresh_workouts_once() {
 }
 
 static void refresh_workouts_if_idle(uint32_t now) {
-  if (ui_is_workout_running() || ui_is_workout_page_active()) {
+  if (!lvgl_port_lock(0)) {
+    return;
+  }
+
+  const bool canSyncWorkoutList = ui_can_sync_workout_list();
+  lvgl_port_unlock();
+
+  if (!canSyncWorkoutList) {
     return;
   }
 
@@ -177,6 +194,20 @@ static void refresh_workouts_if_idle(uint32_t now) {
     handle_workout_refresh_result_locked(apiOk);
     lvgl_port_unlock();
   }
+}
+
+static void sync_pending_workouts_to_ui_if_safe() {
+  if (!g_workoutUiSyncPending || !lvgl_port_lock(0)) {
+    return;
+  }
+
+  if (ui_can_sync_workout_list()) {
+    push_cached_workouts_to_ui_locked();
+    g_workoutUiSyncPending = false;
+    sync_offline_modal_locked();
+  }
+
+  lvgl_port_unlock();
 }
 
 void setup() {
@@ -256,6 +287,7 @@ void loop() {
   }
 
   log_presence_status(presenceDetected);
+  sync_pending_workouts_to_ui_if_safe();
 
   if ((now - g_runtime.lastDashboardFetchMs) >= DASHBOARD_API_REFRESH_MS) {
     g_runtime.lastDashboardFetchMs = now;

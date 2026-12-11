@@ -2,13 +2,13 @@
 
 const lv_font_t* UI_FONT_TODAY = &lv_font_montserrat_48;
 
-const lv_font_t* UI_FONT_TITLE = &lv_font_montserrat_26;
+const lv_font_t* UI_FONT_TITLE = &lv_font_montserrat_32;
 
-const lv_font_t* UI_FONT_OFFLINE_SUB = &lv_font_montserrat_24;
+const lv_font_t* UI_FONT_OFFLINE_SUB = &lv_font_montserrat_26;
 
 const lv_font_t* UI_FONT_OFFLINE_TITLE = &lv_font_montserrat_42;
 
-const lv_font_t* UI_FONT_META = &lv_font_montserrat_22;
+const lv_font_t* UI_FONT_META = &lv_font_montserrat_26;
 
 const lv_font_t* UI_FONT_BUTTON = &lv_font_montserrat_20;
 

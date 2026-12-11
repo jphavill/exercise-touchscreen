@@ -28,6 +28,16 @@ enum class UiPage {
 static UiPage s_currentPage = UiPage::Dashboard;
 
 static constexpr uint16_t kNavAnimMs = 240;
+static constexpr uint16_t kNavTransitionGuardMs = 80;
+static uint32_t s_transitionUntilTick = 0;
+
+static bool ui_transition_active_now() {
+  return static_cast<int32_t>(s_transitionUntilTick - lv_tick_get()) > 0;
+}
+
+static void mark_transition_active(uint16_t durationMs) {
+  s_transitionUntilTick = lv_tick_get() + durationMs + kNavTransitionGuardMs;
+}
 
 static lv_obj_t* page_screen(UiPage page) {
   switch (page) {
@@ -49,6 +59,7 @@ static void show_page(UiPage page, bool forward) {
 
   const lv_scr_load_anim_t anim = forward ? LV_SCR_LOAD_ANIM_MOVE_LEFT : LV_SCR_LOAD_ANIM_MOVE_RIGHT;
   lv_scr_load_anim(next, anim, kNavAnimMs, 0, false);
+  mark_transition_active(kNavAnimMs);
   s_currentPage = page;
 }
 
@@ -128,6 +139,7 @@ void ui_show_dashboard() {
   }
   ui_hide_offline();
   lv_scr_load(s_dashboard.root);
+  s_transitionUntilTick = lv_tick_get();
   s_currentPage = UiPage::Dashboard;
 }
 
@@ -160,6 +172,11 @@ void ui_set_all(const PullupDashboardData& data) {
 }
 
 void ui_set_workouts(const WorkoutRoutine* routines, uint8_t routineCount) {
+  // Rebuilding this screen deletes the old root, so only do it while it is hidden and stable.
+  if (!ui_can_sync_workout_list()) {
+    return;
+  }
+
   s_uiWorkoutRoutineCount = 0;
 
   if (routines != nullptr) {
@@ -194,6 +211,11 @@ bool ui_is_workout_page_active() {
 
 bool ui_should_keep_display_awake() {
   return s_currentPage == UiPage::Workout && s_workout.routine != nullptr && !s_workout.isFinished;
+}
+
+bool ui_can_sync_workout_list() {
+  return s_currentPage == UiPage::Dashboard && !ui_transition_active_now() &&
+         !workout_screen_is_running(s_workout);
 }
 
 void ui_set_refresh_callback(ui_action_callback_t callback) {
